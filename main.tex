@@ -3,6 +3,7 @@
 \usepackage[spanish]{babel}
 \usepackage[margin=2cm]{geometry}
 \usepackage{graphicx}
+\usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
 \usepackage{csquotes}
 \usepackage[backend=biber,style=ieee]{biblatex}
@@ -10,6 +11,25 @@
 \setcounter{biburllcpenalty}{4000}
 
 \newcommand{\estudiante}{KHRIZ ALEXANDER CORONEL GOMEZ}
+\newsavebox{\capturadelafuente}
+
+% Las capturas originales se conservan en PNG. LaTeX recorta el área
+% visible y superpone las marcas al maquetar el documento.
+\newcommand{\capturaLoop}[5]{%
+  \sbox{\capturadelafuente}{%
+    \includegraphics[viewport=#2,clip,width=0.93\linewidth]{#1}%
+  }%
+  \begingroup
+    \setlength{\unitlength}{\dimexpr\wd\capturadelafuente/765\relax}%
+    \begin{picture}(765,#3)
+      \put(0,0){\usebox{\capturadelafuente}}
+      \color{blue!65!black}
+      \linethickness{0.8pt}
+      #4%
+    \end{picture}\par
+    {\footnotesize #5\par}
+  \endgroup
+}
 
 \begin{document}
 \begin{titlepage}
@@ -19,7 +39,7 @@
   \vspace{1em}
   {\LARGE\bfseries Arquitectura orientada a eventos en Loop\par}
   \vspace{0.5em}
-  {\normalsize Borrador de trabajo\par}
+  {\normalsize Borrador revisado con Codex\par}
   \vspace{1.5em}
   {\large \estudiante\par}
   \vspace{0.5em}
@@ -30,37 +50,36 @@
 \section*{Arquitectura orientada a eventos en Loop}
 
 \paragraph{Caso y escala.}
-Loop procesa documentos de transporte y automatiza tareas como auditar facturas de flete. Una factura puede dar lugar a trabajos de clasificación, extracción de datos e indexación. En marzo de 2026, Loop informó que su sistema de eventos procesaba más de 3.000 millones de eventos al mes \cite{colen2026loop}.
+Loop automatiza la auditoría de facturas de flete. Al recibir un documento, su plataforma puede clasificarlo, extraer los datos y asociarlo con un envío. En marzo de 2026, la empresa informó que su sistema de eventos procesaba más de 3.000 millones de eventos al mes \cite{colen2026loop}.
 
 \paragraph{Elección y arquitectura anterior.}
-Loop modeló los cambios de negocio como eventos para que consumidores especializados pudieran reaccionar de manera independiente. Al principio, asignaba los consumidores de Kafka a instancias fijas de Node.js por equipo. A medida que creció el tráfico, esa asignación dejó algunas instancias saturadas y otras casi ociosas \cite{colen2026loop}.
+El sistema de auditoría publica un evento al cambiar el estado de una factura. Un consumidor de Kafka puede actualizar el índice de búsqueda sin que la auditoría tenga que invocarlo directamente. En la primera versión, Loop asignaba los consumidores a instancias fijas de Node.js por equipo. Algunas llegaban al 90\,\% de CPU mientras otras rondaban el 10\,\% \cite{colen2026loop,raptis2023kafka}.
 
 \paragraph{Beneficios.}
-Loop introdujo un proxy en Go que lee Kafka y distribuye lotes a un conjunto de procesadores que se escala con la demanda. La empresa reportó una reducción aproximada del 50\,\% en sus costos de AWS tras desplegar el proxy \cite{colen2026loop}.
+Loop puso un proxy en Go entre Kafka y los procesadores para distribuir los lotes. AWS ECS ajusta la capacidad de procesamiento según la demanda, lo que reduce el número de instancias activas en horas de baja carga. Loop atribuye a este cambio una reducción de alrededor del 50\,\% en sus costos de AWS \cite{colen2026loop}.
 
 \paragraph{Desafíos y resolución.}
-Para evitar que se guardara un cambio sin su evento, Loop escribió ambos en una sola transacción de PostgreSQL mediante una tabla de salida. Luego publicó el evento en Kafka usando el identificador de la entidad como clave para conservar el orden dentro de su partición. La asignación de recursos y el orden son decisiones de diseño en los sistemas de consumo asíncrono \cite{colen2026loop,raptis2023kafka,batista2024async}.
+Una factura podía quedar registrada como auditada sin que el aviso llegara a Kafka si ambos pasos se hacían por separado. Loop guardó el cambio y la entrada de la tabla de salida en una sola transacción de PostgreSQL. Después, un servicio lee esa tabla y publica el evento. Usar el identificador de la factura como clave permite conservar el orden dentro de su partición. El orden importa cuando una tarea depende de actualizaciones anteriores \cite{colen2026loop,batista2024async}.
 
 \paragraph{Aplicación al PFC.}
-En SGRA, registraría \texttt{RefuerzoProgramado} cuando el docente acepta una solicitud y se agenda la sesión. Un consumidor podría avisar al estudiante y usar el identificador del evento para deduplicar reintentos. Dejaría fuera el proxy en Go en la primera versión. Un consumidor basta para validar este flujo y medir su carga antes de añadir infraestructura.
+SGRA guarda en una transacción la aceptación y el agendamiento. Registraría ahí el evento \texttt{RefuerzoProgramado}. Tras confirmarse la transacción, un consumidor avisaría al estudiante. Usaría el identificador del evento para evitar notificaciones duplicadas en los reintentos. Pospondría el proxy en Go hasta medir si un consumidor puede mantener los avisos al día.
 
 \paragraph{Ejemplo de primera mano.}
-En un flujo de despliegue que conozco, observé que los cambios se compilaban antes de desplegarse. En GitHub Actions, un flujo configurado para el evento \texttt{push} puede iniciar esa compilación cuando llegan cambios al repositorio. \cite{githubActionsCI}
+En un flujo que conozco, vi que los cambios se compilaban antes del despliegue. En GitHub Actions, si el flujo está configurado para iniciarse con \texttt{push}, la llegada de cambios al repositorio es el evento que activa la compilación \cite{githubActionsCI}.
 
 \paragraph{Declaración de uso de IA.}
-Codex localizó y cotejó las fuentes, revisó el código de SGRA y redactó y maquetó este borrador. La observación sobre la compilación previa al despliegue fue aportada por el estudiante.
+Codex cotejó las fuentes, revisó el código de SGRA, redactó y maquetó esta versión y añadió las marcas a las capturas. El estudiante aportó las capturas, los repositorios de SGRA y la observación sobre la compilación previa al despliegue.
 
 \begin{center}
-  \IfFileExists{evidencias/loop-anotada.png}{%
-    \includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{evidencias/loop-anotada.png}%
-  }{%
-    \fbox{\begin{minipage}{0.94\linewidth}
-      \footnotesize
-      \textbf{Pasajes para anotar en la captura de Loop} \cite{colen2026loop}\par
-      \emph{some boxes ran hot (90\% CPU) while others sat mostly idle (10\% CPU)}. Indica el desbalance anterior.\par
-      \emph{cut our AWS costs by about 50\%}. Es el resultado que Loop atribuye al proxy.
-    \end{minipage}}%
-  }
+  {\small\bfseries Capturas anotadas de Loop \cite{colen2026loop}\par}
+  \smallskip
+  \capturaLoop{evidencias/loop-costos.png}{420 474 993.75 558}{112}
+    {\put(92,7){\framebox(281,24){}}}
+    {Loop reporta una reducción de aproximadamente el 50\,\% en costos de AWS.}
+  \smallskip
+  \capturaLoop{evidencias/loop-cpu.png}{420 95.25 993.75 183.75}{118}
+    {\put(10,31){\framebox(592,26){}}}
+    {La asignación fija dejaba instancias al 90\,\% y al 10\,\% de CPU.}
 \end{center}
 
 \clearpage
