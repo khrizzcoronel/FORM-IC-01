@@ -16,6 +16,8 @@
   {\Large FORM-IC-01\par}
   \vspace{1em}
   {\LARGE\bfseries Arquitectura orientada a eventos en Loop\par}
+  \vspace{0.5em}
+  {\normalsize Borrador de trabajo\par}
   \vspace{1.5em}
   {\large \estudiante\par}
   \vspace{0.5em}
@@ -26,42 +28,36 @@
 \section*{Arquitectura orientada a eventos en Loop}
 
 \paragraph{Caso y escala.}
-[Describe el proceso logístico y cita la escala reportada por Loop.] \cite{colen2026loop}
-% Fuente de trabajo: "Durable events" reporta más de 3.000 millones de
-% eventos al mes y distingue el publicador de los consumidores.
+Loop procesa documentos de transporte y automatiza tareas como auditar facturas de flete. Una factura puede dar lugar a trabajos de clasificación, extracción de datos e indexación. En marzo de 2026, Loop informó que su sistema de eventos procesaba más de 3.000 millones de eventos al mes \cite{colen2026loop}.
 
 \paragraph{Elección y arquitectura anterior.}
-[Explica por qué Loop usa eventos y cómo se desplegaban inicialmente sus consumidores de Kafka.]
-% Busca el flujo de documentos en la introducción y el despliegue estático
-% de consumidores en "Scaling bottlenecks".
+Loop modeló los cambios de negocio como eventos para que consumidores especializados pudieran reaccionar de manera independiente. Al principio, asignaba los consumidores de Kafka a instancias fijas de Node.js por equipo. A medida que creció el tráfico, esa asignación dejó algunas instancias saturadas y otras casi ociosas \cite{colen2026loop}.
 
 \paragraph{Beneficios.}
-[Indica qué cambio se midió, su magnitud y cuál fue la intervención.]
-% La sección "Operational results" atribuye la reducción aproximada del
-% 50 % del costo de AWS al proxy de consumidores y su escalado.
+Loop introdujo un proxy en Go que lee Kafka y distribuye lotes a un conjunto de procesadores que se escala con la demanda. La empresa reportó una reducción aproximada del 50\,\% en sus costos de AWS tras desplegar el proxy \cite{colen2026loop}.
 
 \paragraph{Desafíos y resolución.}
-[Describe un problema de consistencia u operación y la decisión que lo resolvió.]
-% Cita las referencias académicas donde sustenten una afirmación concreta.
-% Claves disponibles: raptis2023kafka y batista2024async.
+Para evitar que se guardara un cambio sin su evento, Loop escribió ambos en una sola transacción de PostgreSQL mediante una tabla de salida. Luego publicó el evento en Kafka usando el identificador de la entidad como clave para conservar el orden dentro de su partición. La asignación de recursos y el orden son decisiones de diseño en los sistemas de consumo asíncrono \cite{colen2026loop,raptis2023kafka,batista2024async}.
 
 \paragraph{Aplicación al PFC.}
-[Explica qué decisión aplicarías a SGRA y cuál descartarías, con una razón para cada una.]
-% Punto de partida: aceptar una solicitud y agendar el refuerzo se hacen
-% en una transacción. Considera una notificación asíncrona después de confirmar
-% el agendamiento y decide qué infraestructura conviene para el PFC.
+En SGRA, registraría \texttt{RefuerzoProgramado} cuando el docente acepta una solicitud y se agenda la sesión. Un consumidor podría avisar al estudiante y usar el identificador del evento para deduplicar reintentos. Dejaría fuera el proxy en Go en la primera versión. Un consumidor basta para validar este flujo y medir su carga antes de añadir infraestructura.
 
 \paragraph{Ejemplo de primera mano.}
 En un flujo de despliegue que conozco, observé que los cambios se compilaban antes de desplegarse. En GitHub Actions, un flujo configurado para el evento \texttt{push} puede iniciar esa compilación cuando llegan cambios al repositorio. \cite{githubActionsCI}
 
 \paragraph{Declaración de uso de IA.}
-Usé Codex para localizar fuentes, comprobar sus datos bibliográficos, revisar el código de SGRA y preparar la plantilla en LaTeX.
+Codex localizó y cotejó las fuentes, revisó el código de SGRA y redactó y maquetó este borrador. La observación sobre la compilación previa al despliegue fue aportada por el estudiante.
 
 \begin{center}
   \IfFileExists{evidencias/loop-anotada.png}{%
     \includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{evidencias/loop-anotada.png}%
   }{%
-    \fbox{\strut Pendiente: captura anotada de la fuente principal.}%
+    \fbox{\begin{minipage}{0.94\linewidth}
+      \footnotesize
+      \textbf{Pasajes para anotar en la captura de Loop} \cite{colen2026loop}\par
+      \emph{some boxes ran hot (90\% CPU) while others sat mostly idle (10\% CPU)}. Indica el desbalance anterior.\par
+      \emph{cut our AWS costs by about 50\%}. Es el resultado que Loop atribuye al proxy.
+    \end{minipage}}%
   }
 \end{center}
 

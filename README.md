@@ -1,5 +1,7 @@
 # FORM-IC-01 · Arquitectura orientada a eventos en Loop
 
+Este repositorio contiene un borrador asistido por IA. La captura anotada y la revisión de autoría están pendientes.
+
 El archivo principal es `main.tex`. Las referencias se cargan desde `referencias.bib` y la captura anotada se guarda en `evidencias/loop-anotada.png`.
 
 ## Compilación
