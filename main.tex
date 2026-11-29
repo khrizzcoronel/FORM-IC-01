@@ -1,0 +1,70 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage[backend=biber,style=ieee]{biblatex}
+\addbibresource{referencias.bib}
+
+\newcommand{\estudiante}{KHRIZ ALEXANDER CORONEL GOMEZ}
+
+\begin{document}
+\begin{titlepage}
+  \centering
+  \vspace*{\fill}
+  {\Large FORM-IC-01\par}
+  \vspace{1em}
+  {\LARGE\bfseries Arquitectura orientada a eventos en Loop\par}
+  \vspace{1.5em}
+  {\large \estudiante\par}
+  \vspace{0.5em}
+  Semana 5 · 28 de noviembre de 2026
+  \vspace*{\fill}
+\end{titlepage}
+
+\section*{Arquitectura orientada a eventos en Loop}
+
+\paragraph{Caso y escala.}
+[Describe el proceso logístico y cita la escala reportada por Loop.] \cite{colen2026loop}
+% Fuente de trabajo: "Durable events" reporta más de 3.000 millones de
+% eventos al mes y distingue el publicador de los consumidores.
+
+\paragraph{Elección y arquitectura anterior.}
+[Explica por qué Loop usa eventos y cómo se desplegaban inicialmente sus consumidores de Kafka.]
+% Busca el flujo de documentos en la introducción y el despliegue estático
+% de consumidores en "Scaling bottlenecks".
+
+\paragraph{Beneficios.}
+[Indica qué cambio se midió, su magnitud y cuál fue la intervención.]
+% La sección "Operational results" atribuye la reducción aproximada del
+% 50 % del costo de AWS al proxy de consumidores y su escalado.
+
+\paragraph{Desafíos y resolución.}
+[Describe un problema de consistencia u operación y la decisión que lo resolvió.]
+% Cita las referencias académicas donde sustenten una afirmación concreta.
+% Claves disponibles: raptis2023kafka y batista2024async.
+
+\paragraph{Aplicación al PFC.}
+[Explica qué decisión aplicarías a SGRA y cuál descartarías, con una razón para cada una.]
+% Punto de partida: aceptar una solicitud y agendar el refuerzo se hacen
+% en una transacción. Considera una notificación asíncrona después de confirmar
+% el agendamiento y decide qué infraestructura conviene para el PFC.
+
+\paragraph{Ejemplo de primera mano.}
+En un flujo de despliegue que conozco, observé que los cambios se compilaban antes de desplegarse. En GitHub Actions, un flujo configurado para el evento \texttt{push} puede iniciar esa compilación cuando llegan cambios al repositorio. \cite{githubActionsCI}
+
+\paragraph{Declaración de uso de IA.}
+Usé Codex para localizar fuentes, comprobar sus datos bibliográficos, revisar el código de SGRA y preparar la plantilla en LaTeX.
+
+\begin{center}
+  \IfFileExists{evidencias/loop-anotada.png}{%
+    \includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{evidencias/loop-anotada.png}%
+  }{%
+    \fbox{\strut Pendiente: captura anotada de la fuente principal.}%
+  }
+\end{center}
+
+\clearpage
+\printbibliography[title={Referencias}]
+\end{document}
