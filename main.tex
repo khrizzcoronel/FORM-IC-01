@@ -38,8 +38,6 @@
   {\Large FORM-IC-01\par}
   \vspace{1em}
   {\LARGE\bfseries Arquitectura orientada a eventos en Loop\par}
-  \vspace{0.5em}
-  {\normalsize Borrador revisado con Codex\par}
   \vspace{1.5em}
   {\large \estudiante\par}
   \vspace{0.5em}
@@ -59,16 +57,16 @@ El sistema de auditoría publica un evento al cambiar el estado de una factura. 
 Loop puso un proxy en Go entre Kafka y los procesadores para distribuir los lotes. AWS ECS ajusta la capacidad de procesamiento según la demanda, lo que reduce el número de instancias activas en horas de baja carga. Loop atribuye a este cambio una reducción de alrededor del 50\,\% en sus costos de AWS \cite{colen2026loop}.
 
 \paragraph{Desafíos y resolución.}
-Una factura podía quedar registrada como auditada sin que el aviso llegara a Kafka si ambos pasos se hacían por separado. Loop guardó el cambio y la entrada de la tabla de salida en una sola transacción de PostgreSQL. Después, un servicio lee esa tabla y publica el evento. Usar el identificador de la factura como clave permite conservar el orden dentro de su partición. El orden importa cuando una tarea depende de actualizaciones anteriores \cite{colen2026loop,batista2024async}.
+Al guardar la auditoría y publicar el evento por separado, un fallo de publicación dejaría la factura actualizada sin aviso. Loop guarda el cambio y el evento en una sola transacción de PostgreSQL. Luego un servicio lee los eventos pendientes en la tabla de salida y los publica en Kafka. La clave de partición es el identificador de la factura, de modo que sus actualizaciones se procesan en orden dentro de la partición \cite{colen2026loop,batista2024async}.
 
 \paragraph{Aplicación al PFC.}
-SGRA guarda en una transacción la aceptación y el agendamiento. Registraría ahí el evento \texttt{RefuerzoProgramado}. Tras confirmarse la transacción, un consumidor avisaría al estudiante. Usaría el identificador del evento para evitar notificaciones duplicadas en los reintentos. Pospondría el proxy en Go hasta medir si un consumidor puede mantener los avisos al día.
+SGRA guarda en una transacción la aceptación y el agendamiento. Registraría ahí el evento \texttt{RefuerzoProgramado}. Una vez confirmada la sesión, un consumidor enviaría el aviso al estudiante. Si falla el envío, el consumidor puede reintentarlo y usar el identificador del evento para evitar duplicados. Mediría el retraso de los avisos con un solo consumidor antes de incorporar un proxy en Go.
 
 \paragraph{Ejemplo de primera mano.}
 En un flujo que conozco, vi que los cambios se compilaban antes del despliegue. En GitHub Actions, si el flujo está configurado para iniciarse con \texttt{push}, la llegada de cambios al repositorio es el evento que activa la compilación \cite{githubActionsCI}.
 
 \paragraph{Declaración de uso de IA.}
-Codex cotejó las fuentes, revisó el código de SGRA, redactó y maquetó esta versión y añadió las marcas a las capturas. El estudiante aportó las capturas, los repositorios de SGRA y la observación sobre la compilación previa al despliegue.
+Codex cotejó las fuentes, revisó el código de SGRA, redactó y maquetó el informe y añadió los recuadros a las capturas. El estudiante aportó las capturas, los repositorios de SGRA y la observación sobre la compilación previa al despliegue.
 
 \begin{center}
   {\small\bfseries Capturas anotadas de Loop \cite{colen2026loop}\par}

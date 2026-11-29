@@ -1,6 +1,6 @@
 # FORM-IC-01 · Arquitectura orientada a eventos en Loop
 
-Este borrador documenta la asistencia de Codex y conserva las capturas originales aportadas por el estudiante.
+El informe analiza el uso de arquitectura orientada a eventos en Loop y su aplicación al proyecto SGRA.
 
 El archivo principal es `main.tex`. Las referencias se cargan desde `referencias.bib`. Durante la compilación, LaTeX recorta y marca los fragmentos visibles de `evidencias/loop-costos.png` y `evidencias/loop-cpu.png`.
 
