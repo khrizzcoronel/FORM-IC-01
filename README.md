@@ -6,7 +6,7 @@ El archivo principal es `main.tex`. Las referencias se cargan desde `referencias
 
 ## Compilación
 
-Se requiere una distribución de LaTeX con `pdflatex` y `biber`, como MiKTeX o TeX Live. Instala los paquetes `babel` con soporte de español, `geometry`, `graphicx`, `hyperref`, `biblatex` y `biblatex-ieee`.
+Se requiere una distribución de LaTeX con `pdflatex` y `biber`, como MiKTeX o TeX Live. Instala los paquetes `babel` con soporte de español, `geometry`, `graphicx`, `hyperref`, `csquotes`, `biblatex` y `biblatex-ieee`.
 
 Ejecuta estos comandos desde la raíz del repositorio, en el orden indicado.
 
